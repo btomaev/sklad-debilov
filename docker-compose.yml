@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg14
+    container_name: aqmon_db
+    environment:
+      POSTGRES_USER: aqmon_user
+      POSTGRES_PASSWORD: aqmon_password
+      POSTGRES_DB: aqmon
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    restart: always
+
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: aqmon_mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    restart: always
+
+  backend:
+    build: ./server
+    container_name: aqmon_backend
+    depends_on:
+      - timescaledb
+      - mosquitto
+    environment:
+      - DATABASE_URL=postgresql://aqmon_user:aqmon_password@timescaledb:5432/aqmon
+      - MQTT_BROKER=mosquitto
+      - MQTT_PORT=1883
+    ports:
+      - "8000:8000"
+    restart: always
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: aqmon_grafana
+    ports:
+      - "3000:3000"
+    restart: always
+
+volumes:
+  db_data:

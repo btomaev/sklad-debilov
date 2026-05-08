@@ -1,0 +1,18 @@
+apiVersion: 1
+
+datasources:
+  - name: 'TimescaleDB'
+    type: 'postgres'
+    access: 'proxy'
+    url: 'timescaledb:5432'
+    user: 'aqmon'
+    database: 'aqmon_db'
+    isDefault: true
+    jsonData:
+      sslmode: 'disable'
+      postgresVersion: 14
+      timescaledb: true
+    secureJsonData:
+      password: 'supersecretpassword'
+    version: 1
+    editable: true
